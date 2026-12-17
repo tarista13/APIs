@@ -1,3 +1,8 @@
+from fastapi import Depends, FastAPI, HTTPException, Query
+from models import Driver
+
+
+app = FastAPI(dependencies=[Depends(create_db_and_tables, scope="lifespan")])
 
 """
 POST
@@ -7,6 +12,13 @@ POST
 4. Deliverie
 5. Location
 """
+
+@app.post("/drivers/")
+def create_driver(driver: Driver, session: SessionDep) -> Driver:
+    session.add(driver)
+    session.commit()
+    session.refresh(driver)
+    return driver
 
 
 """
