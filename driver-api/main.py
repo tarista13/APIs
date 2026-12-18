@@ -1,4 +1,8 @@
+from typing import Annotated
+
 from fastapi import Depends, FastAPI, HTTPException, Query
+from sqlmodel import select
+from database import create_db_and_tables, SessionDep
 from models import Driver
 
 
@@ -9,7 +13,7 @@ POST
 1. Driver
 2. Dispatcher
 3. Truck
-4. Deliverie
+4. Delivery
 5. Location
 """
 
@@ -20,6 +24,21 @@ def create_driver(driver: Driver, session: SessionDep) -> Driver:
     session.refresh(driver)
     return driver
 
+@app.get("/drivers/")
+def read_drivers(
+    session: SessionDep,
+    offset: int = 0,
+    limit: Annotated[int, Query(le=100)] = 100,
+) -> list[Driver]:
+    drivers = session.exec(select(Driver).offset(offset).limit(limit)).all()
+    return drivers
+
+@app.get("/drivers/{driver_id}")
+def read_driver(driver_id: int, session: SessionDep) -> Driver:
+    driver = session.get(Driver, driver_id)
+    if not driver:
+        raise HTTPException(status_code=404, detail="Driver not found")
+    return driver
 
 """
 GET
